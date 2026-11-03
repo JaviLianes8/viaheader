@@ -34,11 +34,17 @@ All notable changes to this project are documented here. The format follows
 - `Hop` and `ViaError` identify their defining module as `viaheader`. Old pickles
   remain readable, and new pickles can still be read by 0.2.0.
 - The incidental `annotations` module attribute is removed; `__all__` is unchanged.
-- The CLI omits unknown arguments and unexpected option values from usage errors
-  and exits 1 quietly when
+- The CLI omits unknown arguments, unexpected option values and ambiguous option
+  prefixes from usage errors (an ambiguous `--=...` reads `ambiguous option`) and
+  exits 1 quietly when
   its output pipe closes, including when the failure occurs during flushing.
 - Loop detection indexes the requested names, and CLI line unfolding joins fragments
   once, avoiding quadratic work with many names or continuation lines.
+- The CLI header-block reader applies the RFC 9112 field syntax in one place. A Via
+  value that begins or ends with an empty or whitespace-only continuation line no
+  longer keeps the joining space there, so strict error offsets for such a value
+  count from its first non-blank character. Every other whitespace and folding rule
+  is unchanged and now documented in the guide.
 
 ### Added
 

@@ -6,7 +6,10 @@ import string
 
 TCHAR = frozenset("!#$%&'*+-.^_`|~" + string.digits + string.ascii_letters)
 DIGITS = frozenset(string.digits)
-WHITESPACE = frozenset(" \t")
+# OWS and RWS (RFC 9110 section 5.6.3) are runs of SP and HTAB. No other character, not
+# even a Latin-1 or Unicode space, is whitespace to HTTP.
+OWS = " \t"
+WHITESPACE = frozenset(OWS)
 # What may follow a backslash (quoted-pair): HTAB, SP, VCHAR and obs-text. ctext is the
 # same set without the three characters a comment gives a meaning to.
 QUOTABLE = frozenset(chr(code) for code in (0x09, *range(0x20, 0x7F), *range(0x80, 0x100)))

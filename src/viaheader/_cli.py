@@ -19,8 +19,11 @@ from ._parse import parse
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
+        # argparse quotes the offending argument; reasons stay fixed so input is never echoed.
         if message.startswith("unrecognized arguments:"):
             message = "unrecognized arguments"
+        elif message.startswith("ambiguous option:"):
+            message = "ambiguous option"
         elif message.startswith("argument "):
             message = "option does not accept a value"
         super().error(message)

@@ -96,8 +96,14 @@ arbitrary Unicode.
 
 `python -m viaheader` and `viaheader` print a JSON list with `protocol`, `version`,
 `received_by`, `host`, `port` and `comment`. Arguments are field values, in order.
-Without arguments, stdin is a latin-1 header block: Via fields are matched without
-case, continuations unfold with spaces, and the last HTTP response block wins.
+Without arguments, stdin is a latin-1 header block read with the RFC 9112 field
+syntax, and the last HTTP response block wins. A field line is `name:value`; the
+name matches `Via` without regard to case and nothing else, so `Via :` is another
+field. A line starting with SP or HTAB continues the field above it (obsolete line
+folding): each line break, together with the SP and HTAB on both sides of it, reads
+as one SP. SP and HTAB at the start and end of the whole value are dropped. Only SP
+and HTAB are whitespace here: a nonbreaking space or any other Latin-1 or Unicode
+space is value content, kept exactly, and so are inner runs of SP and HTAB.
 Input is read incrementally. After a blank line, further blank lines are skipped;
 at most five characters of the next nonblank prefix distinguish `HTTP/` from a body.
 Once a body is identified, reading stops without waiting for body EOF or allocating
@@ -108,8 +114,9 @@ Only LF ends lines; one preceding CR is removed. Output is ASCII-safe JSON.
 
 Exit codes: 0 for success (including an empty list), 1 for strict syntax failure or
 a closed output pipe, 2 for command-line misuse. Strict errors go to stderr without
-JSON output. Unknown options are not echoed. The CLI accepts `--` before values
-beginning with a hyphen.
+JSON output. Usage errors print the usage line and one fixed reason (`unrecognized
+arguments`, `ambiguous option` or `option does not accept a value`), never the
+argument itself. The CLI accepts `--` before values beginning with a hyphen.
 
 ## Upgrade from 0.2.0
 
