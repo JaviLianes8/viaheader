@@ -50,6 +50,8 @@ All notable changes to this project are documented here. The format follows
 
 - Runnable public docstrings and a guide covering errors and upgrade compatibility.
 - Contract tests, seeded properties, live specification checks and wheel upgrade tests.
+- Strict and lenient parsing are compared with a reference scanner written from
+  RFC 9110 and the documented recovery rules, over seeded generated field lines.
 
 ## [0.2.0]
 
