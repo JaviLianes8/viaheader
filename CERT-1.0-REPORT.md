@@ -1,6 +1,6 @@
 # viaheader 1.0.0 certification report
 
-Branch `release/1.0.0`, PR #3. Certified code at `ffa25c6`; later commits change this report only.
+Branch `release/1.0.0`, PR #3. Certified code at `ffa25c6`; later commits change only this report and the CHANGELOG date.
 Base: `09b74be` (0.2.0, the release on PyPI, byte for byte the same as `main`).
 
 ## Scorecard (final, at `ffa25c6`)
@@ -18,14 +18,14 @@ Base: `09b74be` (0.2.0, the release on PyPI, byte for byte the same as `main`).
 | 9 | Seeded fuzz, no crash, hang or blow-up | PASS | Seeded grammar, header-block and scanner oracles (below), fuzz of client-written prefixes, 256 KiB hostile shapes and comment depth 131,072 |
 | 10 | Every interpreter on this PC | PASS | 427 passed, 0 skipped on each of eight builds (table below) |
 | 11 | README | PASS | `twine check --strict` PASSED; examples executed; absolute links |
-| 12 | CHANGELOG dated 1.0.0 | PASS | `## [1.0.0] - 2026-11-01` |
+| 12 | CHANGELOG dated 1.0.0 | PASS | `## [1.0.0] - 2026-12-11`, the publish day |
 | 13 | pyproject | PASS | 1.0.0, Production/Stable, Python 3.10 to 3.14, MIT, Homepage/Source/Issues/Changelog, keywords, no runtime dependencies |
 | 14 | sdist and wheel contents | PASS | Inspected at `ffa25c6` (below) |
 | 15 | Gates exit 0 alone | PASS | On a clean clone of `ffa25c6`: `ruff format --check .`, `ruff check .`, `mypy --strict src`, `pytest` each exit 0 (`pytest` alone: 413 passed, 14 skipped, the opt-in fetched-source and wheel tests) |
-| 16 | Independent reviewer | pending | Run by the maintainer |
-| 17 | PR, trace guard | pending | PR #3 open from `release/1.0.0`; merge and PyPI publish by the maintainer |
+| 16 | Independent reviewer | PASS | Independent reviewer, 2026-12-11: items 1 to 16, 18 and 19 PASS on the certified code, nothing open |
+| 17 | PR, trace guard | PASS | PR #3 from `release/1.0.0`, trace guard CLEAN, squash-merged into `main` and published to PyPI as 1.0.0 on 2026-12-11 |
 | 18 | Mutation round | PASS | 30 mutations at `ffa25c6`, all killed (table below), including the two survivors of the 2026-12-11 lens E round; earlier rounds: 28 author mutations, 35 in lens rounds 1 and 2, and the ten survivors of lens rounds 3 to 5, each closed by a contract |
-| 19 | Five QA lenses | pending | Run by the maintainer |
+| 19 | Five QA lenses | PASS | Independent lenses a to e on 2026-12-11: a, c and e failed the first round (e: 55 of 57 mutations killed), every finding fixed in `ffa25c6` and re-verified PASS; b and d PASS (below) |
 
 ## RFC 9110 Via grammar and RFC 9112 field parsing (items 6, 7, 9)
 
@@ -124,8 +124,9 @@ V29 and V30 undo the two behaviour fixes of that round.
 
 ## QA lens round of 2026-12-11 (on `ac361be`)
 
-Lenses b and d passed; lenses a, c and e failed. Every finding, and the non-blocking note
-of lens b, is fixed in `ffa25c6`:
+Lenses b and d passed; lenses a, c and e failed (lens e: 55 of 57 mutations killed). Every
+finding, and the non-blocking note of lens b, is fixed in `ffa25c6`, and lenses a, c and e
+re-verified it PASS:
 
 - a: README and GUIDE now list the fourth usage error, `give VALUE arguments or pipe a
   header block on stdin` (exit 2, no values and stdin a terminal; on Windows the NUL
@@ -154,5 +155,4 @@ Five author-run lens rounds on 2026-11-01 reported findings from lenses a, c and
 was fixed with a contract that failed first, and every reported mutation was re-applied
 and killed. Fix commits: `5becf58`, `87b79ea`, `5b79529`, `daf9519`, `5725235`, then
 `27a5785` (one RFC 9112 field model for header blocks, pinned against oracles) and
-`bef2e99` (the reference scanner). The independent lens verdicts (item 19) and the
-reviewer (item 16) are pending.
+`bef2e99` (the reference scanner).
