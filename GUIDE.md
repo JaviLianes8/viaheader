@@ -19,7 +19,12 @@ malformed or larger port. Leading zeros have no numerical effect. Port syntax in
 the header itself is any number of ASCII digits, even zero or more than 65535.
 
 `parse(value, *, strict=False)` accepts a string, an iterable of strings or `None`.
-It returns a new list in wire order. Each field line is independent. Decode bytes
+It returns a new list in wire order. Each field line is parsed on its own. This is a
+deliberate departure from
+[RFC 9110 section 5.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.3),
+which lets a recipient join field lines with commas: a comment split across two
+lines, `["1.0 a (x", "y)"]`, is a strict error (and yields no hops leniently) even
+though the joined value `1.0 a (x, y)` would be valid. Decode bytes
 as latin-1 before calling it. Empty values and empty list members yield no hops.
 Strict parsing follows the recipient rules of
 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.3), including
@@ -76,8 +81,8 @@ assert parse(build(parse(forwarded)), strict=True) == parse(forwarded)
 | Strict `parse` | `ViaError`, with `line` and `position` |
 | Lenient `parse` | Malformed entries skipped; wrong types raise `TypeError` |
 | `build`, `append`, `has_loop` | `ViaError` for invalid values; `TypeError` for wrong types |
-| `Hop` | Stores values; no eager syntax validation |
-| `ViaError(message, *, line=None, position=None)` | `ValueError` subclass; formats position when supplied |
+| `Hop` | Stores values; no eager syntax validation. `host` and `port` raise `TypeError` when `received_by` is not a str |
+| `ViaError(message, *, line=None, position=None)` | `ValueError` subclass; appends `(line N, offset P)`, naming only the parts supplied |
 
 Library validation errors do not echo rejected field values. Parsing errors can
 identify one invalid character. Messages and error classes are separate contracts:
@@ -115,8 +120,10 @@ Only LF ends lines; one preceding CR is removed. Output is ASCII-safe JSON.
 Exit codes: 0 for success (including an empty list), 1 for strict syntax failure or
 a closed output pipe, 2 for command-line misuse. Strict errors go to stderr without
 JSON output. Usage errors print the usage line and one fixed reason (`unrecognized
-arguments`, `ambiguous option` or `option does not accept a value`), never the
-argument itself. The CLI accepts `--` before values beginning with a hyphen.
+arguments`, `ambiguous option`, `option does not accept a value`, or `give VALUE
+arguments or pipe a header block on stdin` when there are no values and stdin is a
+terminal), never the argument itself. On Windows the NUL device (`< /dev/null` in Git
+Bash, `< NUL` in cmd) reports itself as a terminal, so it gives that usage error too. The CLI accepts `--` before values beginning with a hyphen.
 
 ## Upgrade from 0.2.0
 
@@ -126,7 +133,9 @@ now avoid echoing the rejected value, and CLI usage errors omit invalid argument
 Non-mapping `pseudonyms` now raise `TypeError`, including falsy values.
 String subclasses are processed as their underlying built-in strings. The CLI
 stops on an identified body prefix instead of buffering all stdin through EOF.
-Closed output pipes exit 1 quietly. `Hop` and `ViaError` now report `viaheader` as
+Closed output pipes exit 1 quietly. `Hop.host` and `Hop.port` raise `TypeError`
+rather than `AttributeError` for a non-string `received_by`, and a hand-made `ViaError`
+names only the location parts given to it. `Hop` and `ViaError` now report `viaheader` as
 their module; pickles work in both directions with 0.2.0. Code importing private
 modules is outside the public contract. The
 [CHANGELOG](https://github.com/JaviLianes8/viaheader/blob/main/CHANGELOG.md)

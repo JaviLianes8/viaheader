@@ -40,12 +40,14 @@ class Hop:
 
     @property
     def host(self) -> str:
-        """The received-by without its port.
+        """The received-by without its port; ``TypeError`` when it is not a str.
 
         >>> from viaheader import Hop
         >>> Hop("edge:443", "1.1").host
         'edge'
         """
+        if not isinstance(self.received_by, str):
+            raise TypeError("Hop.received_by must be a str")
         if self.received_by.startswith("["):
             literal, bracket, _ = self.received_by.partition("]")
             return literal + bracket
@@ -54,6 +56,8 @@ class Hop:
     @property
     def port(self) -> int | None:
         """The port, or ``None`` when absent, empty, malformed or above 65535.
+
+        ``TypeError`` when ``received_by`` is not a str, as for ``host``.
 
         >>> from viaheader import Hop
         >>> Hop("edge:00443", "1.1").port

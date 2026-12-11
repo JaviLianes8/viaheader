@@ -122,3 +122,31 @@ def test_empty_port_is_a_wildcard_and_zero_is_a_specific_port() -> None:
     assert has_loop("1 p:000", "p:0")
     assert not has_loop("1 p", "p:0")
     assert not has_loop("1 p:1", "p:0")
+
+
+@pytest.mark.parametrize(
+    ("line", "position", "text"),
+    [
+        (2, 7, "m (line 2, offset 7)"),
+        (None, 5, "m (offset 5)"),
+        (3, None, "m (line 3)"),
+        (None, None, "m"),
+        (0, 0, "m (line 0, offset 0)"),
+    ],
+)
+def test_error_message_names_only_the_parts_that_exist(
+    line: int | None, position: int | None, text: str
+) -> None:
+    error = ViaError("m", line=line, position=position)
+    assert str(error) == text
+    assert (error.line, error.position) == (line, position)
+    assert str(pickle.loads(pickle.dumps(error))) == text
+
+
+@pytest.mark.parametrize("received_by", [None, 1, b"edge:80", ["edge"]])
+def test_host_and_port_of_a_non_string_received_by_are_a_type_error(received_by: object) -> None:
+    hop = Hop(received_by, "1.1")  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=r"^Hop\.received_by must be a str$"):
+        _ = hop.host
+    with pytest.raises(TypeError, match=r"^Hop\.received_by must be a str$"):
+        _ = hop.port

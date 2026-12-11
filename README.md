@@ -120,7 +120,8 @@ enough of the next prefix to distinguish `HTTP/` from body content. Once body co
 is identified, it stops without waiting for body EOF; the input buffer may read ahead.
 A header-only stream still needs EOF to rule out another response. With `--strict`
 an invalid value exits with status 1 and the reason.
-Unknown options exit 2 without echoing their values; a closed output pipe exits 1.
+Unknown options exit 2 without echoing their values, and so does a run with no values
+while stdin is a terminal (on Windows `< NUL` counts as one); a closed output pipe exits 1.
 
 ## API
 

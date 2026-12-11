@@ -34,6 +34,12 @@ All notable changes to this project are documented here. The format follows
 - `Hop` and `ViaError` identify their defining module as `viaheader`. Old pickles
   remain readable, and new pickles can still be read by 0.2.0.
 - The incidental `annotations` module attribute is removed; `__all__` is unchanged.
+- `Hop.host` and `Hop.port` raise `TypeError("Hop.received_by must be a str")` for a
+  hop built with a non-string `received_by`; 0.2.0 raised `AttributeError`.
+- A directly constructed `ViaError` names only the location parts it is given:
+  `ViaError("m", position=5)` reads `m (offset 5)` instead of `m (line None, offset 5)`,
+  and `ViaError("m", line=3)` reads `m (line 3)`. Errors raised by the library always
+  carry both parts or neither, so their messages are unchanged.
 - The CLI omits unknown arguments, unexpected option values and ambiguous option
   prefixes from usage errors (an ambiguous `--=...` reads `ambiguous option`) and
   exits 1 quietly when
@@ -52,6 +58,10 @@ All notable changes to this project are documented here. The format follows
 - Contract tests, seeded properties, live specification checks and wheel upgrade tests.
 - Strict and lenient parsing are compared with a reference scanner written from
   RFC 9110 and the documented recovery rules, over seeded generated field lines.
+- Contracts that `build`, `append` and `has_loop` refuse a lone CR, LF or NUL in a
+  comment and port digits outside ASCII (such as `edge:١`).
+- The guide states where parsing departs from RFC 9110 section 5.3 (field lines are
+  never joined) and lists the usage error for a run with no values and a terminal stdin.
 
 ## [0.2.0]
 
